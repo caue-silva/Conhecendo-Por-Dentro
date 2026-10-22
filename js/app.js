@@ -50,6 +50,16 @@
   }
   const contar = (ids, itens) => itens.filter(i => ids.includes(i.id)).length;
 
+  /* No celular a cena fica pequena demais para procurar objetos, então lá
+     a caça aos objetos escondidos é desligada (tablets continuam com ela). */
+  const ehCelular = (() => {
+    try {
+      const toque = matchMedia('(pointer: coarse)').matches;
+      return toque && Math.min(screen.width, screen.height) <= 500;
+    } catch (e) { return false; }
+  })();
+  const comCaca = !ehCelular;
+
   const MEDALHAS = [
     { chave: 'exploracao', emoji: '🔎', nome: 'Exploração', como: 'Descubra todos os segredos' },
     { chave: 'detetive', emoji: '🕵️', nome: 'Detetive', como: 'Ache todos os objetos escondidos' },
@@ -63,12 +73,13 @@
       sabetudo: p.quiz >= tamanhoQuiz(cena),
     };
   }
-  const nEstrelas = cena => Object.values(conquistas(cena)).filter(Boolean).length;
+  const MEDALHAS_ATIVAS = comCaca ? MEDALHAS : MEDALHAS.filter(m => m.chave !== 'detetive');
+  const nEstrelas = cena => { const g = conquistas(cena); return MEDALHAS_ATIVAS.filter(m => g[m.chave]).length; };
 
   /* Uma aventura está concluída quando quase todos os objetos foram achados
      (pode faltar 1, para a criança não ficar travada)
      e pelo menos 70% do quiz foi acertado. */
-  const metaObjetos = cena => Math.max(cena.escondidos.length - 1, 0);
+  const metaObjetos = cena => (comCaca ? Math.max(cena.escondidos.length - 1, 0) : 0);
   const metaQuiz = cena => Math.ceil(tamanhoQuiz(cena) * META_QUIZ);
   function concluida(cena) {
     const p = prog(cena.id);
@@ -147,7 +158,6 @@
   const DICAS = [
     'Dica: arraste a lupa mágica por cima das paredes para ver o que tem dentro! 🔍',
     'Os números são segredos. Clique neles para descobrir coisas incríveis!',
-    'Em cada lugar tem objetos escondidos. Será que você acha todos? 🕵️',
     'Quando terminar de explorar, faça o quiz e ganhe uma medalha! 🏅',
     'Travou numa pergunta do quiz? Peça uma dica para mim! 🔍',
   ];
@@ -243,7 +253,7 @@
         <title>${pt.titulo}</title>
         <g transform="translate(${pt.x} ${pt.y})"><circle class="onda" r="17"/><circle class="bola" r="17"/><text class="num">${i + 1}</text></g>
       </g>`).join('');
-    const escondidos = cena.escondidos.map(e =>
+    const escondidos = !comCaca ? '' : cena.escondidos.map(e =>
       `<g class="${e.movel || ''}"><text class="em escondido" data-id="${e.id}" x="${e.x}" y="${e.y}" font-size="${e.tam || 18}">${e.emoji}</text></g>`).join('');
     return `<svg class="cena-svg" viewBox="0 0 1200 760" role="img" aria-label="${cena.nome} visto por dentro">
       <defs><mask id="lente-${cena.id}" maskUnits="userSpaceOnUse" x="0" y="0" width="1200" height="760">
@@ -288,7 +298,7 @@
         <h3>${cena.emoji} ${cena.nome}</h3>
         <p>${aberta ? cena.resumo : 'Trancada! Conclua as aventuras da fase anterior para abrir.'}</p>
         <div class="cartao-rodape">
-          <span class="estrelas" aria-label="${n} de 3 medalhas">${'★'.repeat(n)}<i>${'★'.repeat(3 - n)}</i></span>
+          <span class="estrelas" aria-label="${n} de ${MEDALHAS_ATIVAS.length} medalhas">${'★'.repeat(n)}<i>${'★'.repeat(MEDALHAS_ATIVAS.length - n)}</i></span>
           <span>${contar(p.vistos, cena.pontos)}/${cena.pontos.length} segredos</span>
         </div>
       </div></a>`;
@@ -300,7 +310,7 @@
     const ach = contar(p.achados, cena.escondidos), tot = cena.escondidos.length;
     const okAch = ach >= metaObjetos(cena), okQuiz = p.quiz >= metaQuiz(cena);
     return `<ul class="missoes">
-      <li class="${okAch ? 'ok' : ''}">${okAch ? '✅' : '⬜'} Achar pelo menos ${metaObjetos(cena)} dos ${tot} objetos escondidos <b>(${ach}/${tot})</b></li>
+      ${!comCaca ? '' : `<li class="${okAch ? 'ok' : ''}">${okAch ? '✅' : '⬜'} Achar pelo menos ${metaObjetos(cena)} dos ${tot} objetos escondidos <b>(${ach}/${tot})</b></li>`}
       <li class="${okQuiz ? 'ok' : ''}">${okQuiz ? '✅' : '⬜'} Acertar ${metaQuiz(cena)} de ${tamanhoQuiz(cena)} no quiz <b>(melhor: ${p.quiz})</b></li>
     </ul>`;
   }
@@ -310,7 +320,7 @@
   function inicio() {
     atual = null;
     document.title = 'Conhecendo Por Dentro';
-    const total = ORDEM.length * MEDALHAS.length;
+    const total = ORDEM.length * MEDALHAS_ATIVAS.length;
     const ganhas = ORDEM.reduce((s, c) => s + nEstrelas(c), 0);
     const seguinte = proximaAberta();
     const comecou = ORDEM.some(c => prog(c.id).vistos.length);
@@ -320,7 +330,7 @@
         <div class="hero-texto">
           <span class="selo">🔍 Uma aventura de descobertas</span>
           <h1>Conhecendo <span>Por Dentro</span></h1>
-          <p>Pegue sua <b>lupa mágica</b> e espie o que existe dentro de castelos, fazendas, foguetes, colmeias, computadores e muito mais. Ache os objetos escondidos, acerte o quiz e libere novas fases!</p>
+          <p>Pegue sua <b>lupa mágica</b> e espie o que existe dentro de castelos, fazendas, foguetes, colmeias, computadores e muito mais. ${comCaca ? 'Ache os objetos escondidos, acerte' : 'Descubra os segredos, acerte'} o quiz e libere novas fases!</p>
           <div class="hero-botoes">
             <a class="btn grande" href="#/lugar/${seguinte.id}">${seguinte.emoji} ${comecou ? 'Continuar' : 'Começar'}: ${seguinte.nome}</a>
             <button class="btn grande amarelo" id="ver-todos">🗺️ Ver o mapa de fases</button>
@@ -330,7 +340,7 @@
       </section>
 
       <h2 class="titulo-secao" id="aventuras">🗺️ Mapa de fases <small>${fasesLiberadas()} de ${FASES.length} fases abertas</small></h2>
-      <p class="regra">🔓 Para abrir a próxima fase, conclua todas as aventuras da fase atual: <b>ache os objetos escondidos (pode faltar 1)</b> e <b>acerte pelo menos 70% do quiz</b>.</p>
+      <p class="regra">🔓 Para abrir a próxima fase, conclua todas as aventuras da fase atual: ${comCaca ? '<b>ache os objetos escondidos (pode faltar 1)</b> e ' : ''}<b>acerte pelo menos 70% do quiz</b>.</p>
       ${FASES.map((f, i) => {
         const aberta = faseLiberada(i);
         const feitas = f.cenas.filter(concluida).length;
@@ -349,7 +359,7 @@
         const g = conquistas(c);
         return `<div class="medalhas-cena" style="--cor:${c.cor}">
           <h4>${c.emoji} ${c.nome}</h4>
-          <div class="medalhas-linha">${MEDALHAS.map(m => `
+          <div class="medalhas-linha">${MEDALHAS_ATIVAS.map(m => `
             <div class="medalha ${g[m.chave] ? 'ganha' : ''}" title="${m.como}">
               <span>${g[m.chave] ? m.emoji : '🔒'}</span><small>${g[m.chave] ? m.nome : m.como}</small>
             </div>`).join('')}</div>
@@ -409,10 +419,10 @@
             <div class="caixa-titulo">🎯 Para concluir</div>
             <div class="lista-missoes"></div>
           </div>
-          <div class="caixa">
+          ${comCaca ? `<div class="caixa">
             <div class="caixa-titulo">🕵️ Objetos escondidos <b class="cont-achados"></b></div>
             <div class="caca-lista"></div>
-          </div>
+          </div>` : ''}
           <div class="caixa atividades">
             ${cena.acao ? `<button class="btn acao" id="btn-acao">${cena.acao.rotulo}</button>` : ''}
             <button class="btn roxo" id="btn-pessoas">👥 Quem vive aqui?</button>
@@ -534,7 +544,7 @@
     const c = abrirModal(`<div class="medalha-ganha">
         <div class="medalha-grande" style="--cor:${cena.cor}">${novas ? '🔓' : '🏁'}</div>
         <h2>${novas ? `Fase ${fasesLiberadas()} liberada!` : 'Aventura concluída!'}</h2>
-        <p>Você achou os objetos escondidos e mandou bem no quiz do <b>${cena.nome}</b>. ${novas ? 'Novas aventuras te esperam!' : ''}</p>
+        <p>${comCaca ? 'Você achou os objetos escondidos e mandou bem' : 'Você mandou bem'} no quiz do <b>${cena.nome}</b>. ${novas ? 'Novas aventuras te esperam!' : ''}</p>
         <div class="quiz-fim-botoes">
           ${prox && liberada(prox) ? `<button class="btn grande verde" data-a="prox">${prox.emoji} Ir para ${prox.nome} ➜</button>` : ''}
           <button class="btn grande amarelo" data-a="mapa">🗺️ Ver o mapa</button>
@@ -757,8 +767,9 @@
     const v = contar(p.vistos, cena.pontos), t = cena.pontos.length;
     app.querySelector('.cont-segredos').textContent = `${v} de ${t}`;
     app.querySelector('.barra-cheia').style.width = (v / t * 100) + '%';
-    app.querySelector('.cont-achados').textContent = `${contar(p.achados, cena.escondidos)} de ${cena.escondidos.length}`;
     app.querySelector('.lista-missoes').innerHTML = missoes(cena);
+    if (!comCaca) return;
+    app.querySelector('.cont-achados').textContent = `${contar(p.achados, cena.escondidos)} de ${cena.escondidos.length}`;
     app.querySelector('.caca-lista').innerHTML = cena.escondidos.map(e => {
       const ok = p.achados.includes(e.id);
       return `<span class="caca-item ${ok ? 'ok' : ''}" title="${ok ? 'Achou!' : 'Procure: ' + e.nome}">

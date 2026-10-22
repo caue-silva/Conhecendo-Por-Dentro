@@ -36,4 +36,6 @@ São 17 aventuras divididas em 6 fases. A Fase 1 já começa aberta. Cada fase s
 | 5 · Grandes mistérios | Pirâmide, Estúdio de TV, Submarino |
 | 6 · Rumo ao espaço | Foguete, Estação Espacial |
 
+No celular a cena fica pequena para procurar objetos, então lá a caça aos objetos escondidos é desligada: a aventura é concluída só com o quiz (e a medalha Detetive não aparece). Em tablets e computadores a caça continua.
+
 Para mudar a ordem ou as fases, edite a lista `FASES` no começo de `js/app.js`.
