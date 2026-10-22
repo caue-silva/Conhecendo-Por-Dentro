@@ -1,0 +1,55 @@
+/* Banco extra de perguntas — Fase 1 (Castelo, Fazenda, Carro).
+   O quiz sorteia 5 perguntas por rodada entre estas e as do arquivo da cena. */
+window.PERGUNTAS = window.PERGUNTAS || {};
+Object.assign(window.PERGUNTAS, {
+  castelo: [
+    { p: 'Como se chamava a sala onde todos comiam juntos?', dica: 'É a maior sala da torre de menagem.', opcoes: ['Grande Salão', 'Cozinha', 'Masmorra'], certa: 0,
+      explica: 'No Grande Salão aconteciam os banquetes, com músicos e o bobo da corte.' },
+    { p: 'Para que serviam as ameias no alto das muralhas?', dica: 'São aqueles “dentes” de pedra.', opcoes: ['Para os soldados se protegerem', 'Para pendurar roupas', 'Para enfeitar'], certa: 0,
+      explica: 'Os soldados se escondiam atrás delas e atiravam flechas pelos vãos.' },
+    { p: 'O que fazia o ferreiro na forja?', dica: 'Ele martelava ferro quente na bigorna.', opcoes: ['Fazia pão', 'Fazia ferraduras e consertava armas', 'Costurava roupas'], certa: 1,
+      explica: 'O ferreiro esquentava o ferro e dava forma a ferraduras, pregos e ferramentas.' },
+    { p: 'Por que a escada das torres subia girando no sentido do relógio?', dica: 'Pense na mão que segura a espada.', opcoes: ['Para ajudar quem defendia lá de cima', 'Para dar tontura nos visitantes', 'Porque era mais bonito'], certa: 0,
+      explica: 'Quem defendia de cima podia usar a espada na mão direita.' },
+    { p: 'Como os inimigos sabiam que um cavaleiro era quem dizia ser?', dica: 'Era um desenho especial no escudo.', opcoes: ['Pelo brasão', 'Pelo cheiro', 'Pelo chapéu'], certa: 0,
+      explica: 'Cada cavaleiro tinha um brasão para ser reconhecido.' },
+    { p: 'O que o vigia fazia quando via um exército chegando?', dica: 'Ele soprava um instrumento.', opcoes: ['Tocava a corneta', 'Ia dormir', 'Abria o portão'], certa: 0,
+      explica: 'A corneta avisava todo mundo do perigo.' },
+    { p: 'Quem tinha o trabalho mais fedido do castelo?', dica: 'Tem a ver com os banheiros…', opcoes: ['O limpador de fossa', 'O cozinheiro', 'O padre'], certa: 0,
+      explica: 'Ele limpava as fossas que recebiam tudo dos banheiros.' },
+  ],
+
+  fazenda: [
+    { p: 'Que máquina puxa os arados e as carretas na fazenda?', dica: 'Tem rodas traseiras enormes.', opcoes: ['O trator', 'O helicóptero', 'A bicicleta'], certa: 0,
+      explica: 'O trator é a máquina mais forte da fazenda.' },
+    { p: 'Onde as galinhas botam os ovos?', dica: 'São caixinhas com palha no galinheiro.', opcoes: ['Nos ninhos', 'No silo', 'No trator'], certa: 0,
+      explica: 'Os ninhos de palha ficam dentro do galinheiro.' },
+    { p: 'Como se chama tirar o leite da vaca?', dica: 'Começa com “orde…”.', opcoes: ['Ordenha', 'Colheita', 'Tosquia'], certa: 0,
+      explica: 'Ordenha é o nome dado a tirar o leite.' },
+    { p: 'O que é a batata?', dica: 'Não é raiz, apesar de crescer na terra!', opcoes: ['Um caule que guarda energia', 'Uma fruta', 'Uma semente de árvore'], certa: 0,
+      explica: 'A batata é um caule que engorda debaixo da terra.' },
+    { p: 'Por que o feno precisa estar bem seco?', dica: 'Feno molhado pode esquentar sozinho…', opcoes: ['Para não estragar nem pegar fogo', 'Para ficar mais pesado', 'Para os cavalos não gostarem'], certa: 0,
+      explica: 'Feno úmido estraga e pode até pegar fogo.' },
+    { p: 'Como os cavalos conseguem cochilar?', dica: 'Eles travam as pernas…', opcoes: ['Em pé', 'Pendurados', 'Dentro da água'], certa: 0,
+      explica: 'Os cavalos conseguem dormir em pé.' },
+    { p: 'O que as minhocas fazem pela terra?', dica: 'Elas cavam túneis.', opcoes: ['Deixam a terra fofinha e adubada', 'Secam a terra', 'Comem todas as plantas'], certa: 0,
+      explica: 'Os túneis deixam a terra com ar, e o cocô delas é adubo.' },
+  ],
+
+  carro: [
+    { p: 'Onde fica o airbag do motorista?', dica: 'Fica dobradinho bem na frente dele.', opcoes: ['Dentro do volante', 'No porta-malas', 'No pneu'], certa: 0,
+      explica: 'O airbag enche num instante se houver uma batida.' },
+    { p: 'Para que serve a bateria do carro?', dica: 'Ela guarda energia elétrica.', opcoes: ['Dar a partida e acender os faróis', 'Guardar gasolina', 'Esfriar o motor'], certa: 0,
+      explica: 'A bateria liga o motor, os faróis e o rádio.' },
+    { p: 'Por onde saem os gases da queima do combustível?', dica: 'É um cano lá atrás do carro.', opcoes: ['Pelo escapamento', 'Pelas janelas', 'Pelo volante'], certa: 0,
+      explica: 'Os gases saem pelo escapamento.' },
+    { p: 'Que peça do motor é empurrada a cada explosão?', dica: 'Começa com “pis…”.', opcoes: ['O pistão', 'O espelho', 'O banco'], certa: 0,
+      explica: 'O pistão sobe e desce e faz as rodas girarem.' },
+    { p: 'Para que servem as marchas baixas?', dica: 'Pense em subir uma ladeira de bicicleta.', opcoes: ['Dar força para sair do lugar', 'Correr muito rápido', 'Buzinar mais alto'], certa: 0,
+      explica: 'Marchas baixas dão força; as altas deixam o carro rápido.' },
+    { p: 'O que o velocímetro mostra?', dica: 'Fica no painel, na frente do motorista.', opcoes: ['A velocidade do carro', 'A temperatura lá fora', 'O caminho de casa'], certa: 0,
+      explica: 'O velocímetro mostra a que velocidade o carro está.' },
+    { p: 'Qual peça diminui o barulho do escapamento?', dica: 'O nome já diz tudo!', opcoes: ['O silencioso', 'O barulhento', 'O radiador'], certa: 0,
+      explica: 'O silencioso deixa o carro menos barulhento.' },
+  ],
+});

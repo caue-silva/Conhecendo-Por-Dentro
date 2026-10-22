@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Conhecendo Por Dentro</title>
+  <meta name="description" content="Um site interativo para crianças descobrirem o que existe dentro de castelos, navios, foguetes e submarinos.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔍</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilo.css?v=3">
+</head>
+<body>
+  <header class="topo">
+    <a class="logo" href="#/" aria-label="Conhecendo Por Dentro — página inicial">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <line x1="64" y1="64" x2="88" y2="88" stroke="#845ec2" stroke-width="14" stroke-linecap="round"/>
+        <circle cx="42" cy="42" r="31" fill="#cfe8ff" stroke="#845ec2" stroke-width="8"/>
+        <path d="M24 32 A20 20 0 0 1 38 18" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M28 54 V40 L42 30 L56 40 V54Z" fill="#f4a261"/><rect x="38" y="44" width="8" height="10" fill="#7a4a1f"/>
+      </svg>
+      <b>Conhecendo <span>Por Dentro</span></b>
+    </a>
+    <div class="topo-botoes">
+      <button class="alternar" id="btn-som" type="button"></button>
+    </div>
+  </header>
+
+  <main id="app"></main>
+
+  <aside id="painel" class="painel" aria-live="polite"></aside>
+
+  <div id="lupi">
+    <button class="lupi-corpo" type="button" aria-label="Lupi, o mascote: clique para uma dica">
+      <svg viewBox="0 0 100 100" aria-hidden="true">
+        <line x1="64" y1="64" x2="90" y2="90" stroke="#845ec2" stroke-width="14" stroke-linecap="round"/>
+        <circle cx="42" cy="42" r="32" fill="#cfe8ff" stroke="#845ec2" stroke-width="8"/>
+        <path d="M22 30 A21 21 0 0 1 36 17" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <g class="olhos">
+          <circle cx="33" cy="42" r="6" fill="#2b2d42"/><circle cx="52" cy="42" r="6" fill="#2b2d42"/>
+          <circle cx="35" cy="40" r="2" fill="#fff"/><circle cx="54" cy="40" r="2" fill="#fff"/>
+        </g>
+        <path d="M34 54 Q42 61 51 54" stroke="#2b2d42" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <circle cx="25" cy="52" r="4" fill="#ff9aa2" opacity=".75"/><circle cx="60" cy="52" r="4" fill="#ff9aa2" opacity=".75"/>
+      </svg>
+    </button>
+    <div class="balao" role="status"></div>
+  </div>
+
+  <div id="modal"></div>
+
+  <script src="js/desenho.js?v=3"></script>
+  <script src="js/cenas/castelo.js?v=3"></script>
+  <script src="js/cenas/fazenda.js?v=3"></script>
+  <script src="js/cenas/carro.js?v=3"></script>
+  <script src="js/cenas/navio.js?v=3"></script>
+  <script src="js/cenas/trem.js?v=3"></script>
+  <script src="js/cenas/caminhao.js?v=3"></script>
+  <script src="js/cenas/colmeia.js?v=3"></script>
+  <script src="js/cenas/formigueiro.js?v=3"></script>
+  <script src="js/cenas/tv.js?v=3"></script>
+  <script src="js/cenas/computador.js?v=3"></script>
+  <script src="js/cenas/guindaste.js?v=3"></script>
+  <script src="js/cenas/metro.js?v=3"></script>
+  <script src="js/cenas/piramide.js?v=3"></script>
+  <script src="js/cenas/estudio.js?v=3"></script>
+  <script src="js/cenas/submarino.js?v=3"></script>
+  <script src="js/cenas/foguete.js?v=3"></script>
+  <script src="js/cenas/estacao.js?v=3"></script>
+  <script src="js/perguntas/fase1.js?v=3"></script>
+  <script src="js/perguntas/fase2.js?v=3"></script>
+  <script src="js/perguntas/fase3.js?v=3"></script>
+  <script src="js/perguntas/fase4.js?v=3"></script>
+  <script src="js/perguntas/fase5.js?v=3"></script>
+  <script src="js/perguntas/fase6.js?v=3"></script>
+  <script src="js/app.js?v=4"></script>
+</body>
+</html>
