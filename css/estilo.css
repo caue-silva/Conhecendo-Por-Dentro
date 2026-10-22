@@ -608,3 +608,55 @@ a.trancada-item:hover { border-color: var(--roxo); }
   .painel.aberto { transform: none; }
   .lupi-corpo { width: 52px; height: 52px; }
 }
+
+/* =========================================================
+   Tela cheia (no celular em pé, a cena gira e fica deitada)
+   ========================================================= */
+.btn-expandir {
+  position: absolute; right: 10px; top: 10px; z-index: 5;
+  font: inherit; font-weight: 800; font-size: .95rem;
+  border: none; border-radius: 999px; padding: .45em 1em; cursor: pointer;
+  background: rgba(43, 45, 66, .8); color: #fff; box-shadow: 0 3px 0 rgba(0, 0, 0, .25);
+}
+.btn-expandir:hover { background: var(--roxo); }
+.palco-barra { display: none; }
+body.tela-cheia { overflow: hidden; }
+
+.palco.expandido {
+  position: fixed; z-index: 45; top: 0; left: 0;
+  width: 100vw; height: 100vh; height: 100dvh; min-width: 0; max-width: none;
+  margin: 0; border: 0; border-radius: 0; box-shadow: none;
+  background: #14142b; display: flex; align-items: center; justify-content: center;
+}
+.palco.expandido.girado {
+  width: 100vh; width: 100dvh; height: 100vw;
+  transform-origin: 0 0; transform: translateX(100vw) rotate(90deg);
+}
+.palco.expandido svg { width: 100%; height: 100%; }
+.palco.expandido .btn-expandir { display: none; }
+.palco.expandido .palco-barra {
+  display: flex; align-items: center; gap: 8px;
+  position: absolute; top: 10px; left: 10px; z-index: 6;
+}
+.palco-barra .btn-recolher, .palco-barra .btn-barra {
+  width: 48px; height: 48px; border: none; border-radius: 50%; cursor: pointer;
+  font-size: 1.3rem; background: rgba(255, 255, 255, .95); box-shadow: 0 3px 0 rgba(0, 0, 0, .25);
+}
+.palco-barra .btn-recolher { background: var(--coral); color: #fff; font-weight: 800; }
+.palco-barra .modos { border-width: 2px; padding: 3px; }
+.palco-barra .modo { font-size: 1.3rem; padding: .15em .6em; }
+
+/* painel, janelas e Lupi acompanham a cena em tela cheia */
+.palco.expandido .painel {
+  position: absolute; top: 12px; right: 12px; bottom: auto; left: auto;
+  width: min(360px, 46%); max-height: calc(100% - 24px); transform: translateX(130%);
+}
+.palco.expandido .painel.aberto { transform: none; }
+.palco.expandido .painel-emoji { width: 52px; height: 52px; font-size: 1.8rem; }
+.palco.expandido .painel h2 { font-size: 1.25rem; }
+.palco.expandido .painel-texto { font-size: 1rem; margin: 10px 0; }
+.palco.expandido #modal { position: absolute; }
+.palco.expandido .modal-caixa { max-height: calc(100% - 20px); }
+.palco.expandido #lupi { position: absolute; left: 10px; bottom: 10px; }
+.palco.expandido .lupi-corpo { width: 56px; height: 56px; }
+.palco.expandido .balao { max-width: 260px; margin-bottom: 36px; font-size: .9rem; }

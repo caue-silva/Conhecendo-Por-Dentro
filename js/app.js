@@ -187,7 +187,9 @@
   }
   document.addEventListener('keydown', e => {
     if (e.key !== 'Escape') return;
-    if (modal.classList.contains('aberto')) fecharModal(); else fecharPainel();
+    if (modal.classList.contains('aberto')) fecharModal();
+    else if (painel.classList.contains('aberto')) fecharPainel();
+    else if (atual && atual.expandido) recolher();
   });
 
   function confete() {
@@ -387,7 +389,18 @@
             ? `<button class="btn verde btn-seguinte" id="btn-seguinte">${liberada(prox) ? '' : '🔒 '}<span>Próxima:</span> ${prox.emoji} ➜</button>`
             : '<a class="btn verde btn-seguinte" href="#/">🏁 <span>Fim! Ver mapa</span></a>'}
         </div>
-        <div class="palco" data-modo="lupa">${svgCena(cena)}</div>
+        <div class="palco" data-modo="lupa">${svgCena(cena)}
+          <button class="btn-expandir" type="button" aria-label="Ver em tela cheia">⛶ <span>Tela cheia</span></button>
+          <div class="palco-barra">
+            <button class="btn-recolher" type="button" aria-label="Sair da tela cheia">✕</button>
+            <div class="modos" role="group" aria-label="Como olhar">
+              <button class="modo" data-modo="fechado" aria-label="De fora">🏠</button>
+              <button class="modo" data-modo="lupa" aria-label="Lupa">🔍</button>
+              <button class="modo" data-modo="aberto" aria-label="Abrir tudo">🪄</button>
+            </div>
+            <button class="btn-barra btn-segredo" type="button" aria-label="Me mostre um segredo">✨</button>
+          </div>
+        </div>
         <div class="cena-baixo">
           <div class="caixa">
             <div class="caixa-titulo">🔎 Segredos descobertos <b class="cont-segredos"></b></div>
@@ -414,7 +427,7 @@
     svg.querySelectorAll('.ponto').forEach(el => { elPontos[el.dataset.id] = el; });
     atual = {
       cena, palco, svg, elPontos,
-      modo: 'lupa', lente: { x: 600, y: 380 }, desloc: {}, avisouPerto: false, timerMascara: null,
+      modo: 'lupa', lente: { x: 600, y: 380 }, desloc: {}, avisouPerto: false, timerMascara: null, raio: R_LENTE, expandido: false,
       furo: svg.querySelector('.furo'), anel: svg.querySelector('.lente-anel'), fora: svg.querySelector('.camada-fora'),
     };
     p.vistos.forEach(pid => elPontos[pid] && elPontos[pid].classList.add('visto'));
@@ -424,11 +437,12 @@
 
     svg.addEventListener('pointermove', e => {
       if (atual.modo !== 'lupa') return;
-      if (e.pointerType === 'mouse' || e.buttons) { const q = coordenadas(e); moverLente(q.x, q.y); }
+      if (e.pointerType === 'mouse' || e.buttons) { const q = alvoLente(e); moverLente(q.x, q.y); }
     });
     svg.addEventListener('pointerdown', e => {
       if (e.target.closest('.ponto, .escondido.visivel')) return;
-      const q = coordenadas(e);
+      if (e.pointerType !== 'mouse') { try { svg.setPointerCapture(e.pointerId); } catch (erro) { /* segue sem captura */ } }
+      const q = alvoLente(e);
       if (atual.modo === 'fechado') {
         setModo('lupa'); som.lupa();
         lupiDiz('Olha a lupa mágica! Arraste por cima para espiar lá dentro. 🔍');
@@ -447,6 +461,9 @@
     });
 
     app.querySelector('#btn-proximo').onclick = () => irParaProximo(-1);
+    palco.querySelector('.btn-expandir').onclick = expandir;
+    palco.querySelector('.btn-recolher').onclick = recolher;
+    palco.querySelector('.btn-segredo').onclick = () => irParaProximo(-1);
     app.querySelector('#btn-quiz').onclick = () => { som.pop(); abrirQuiz(cena); };
     app.querySelector('#btn-pessoas').onclick = () => { som.pop(); abrirPessoas(cena); };
     if (cena.acao) {
@@ -462,8 +479,9 @@
 
     setModo('lupa');
     moverLente(600, 380);
+    ajustarRaio();
     atualizarProgresso();
-    lupiDiz(cena.intro);
+    lupiDiz(innerWidth < 760 ? `${cena.intro} Toque em ⛶ para ver bem grande!` : cena.intro);
   }
 
   /* Ação padrão das máquinas novas: liga e desliga (classe "ligado" no desenho) */
@@ -534,6 +552,73 @@
     return { x: q.x, y: q.y };
   }
 
+  /* No toque, a criança segura a lupa pelo cabo: o vidro fica acima e à
+     esquerda do dedo, para o dedo não tapar o que a lupa mostra. Perto das
+     bordas de baixo e da direita o desvio diminui, para dar para ver tudo. */
+  function alvoLente(e) {
+    const q = coordenadas(e);
+    if (e.pointerType === 'mouse') return q;
+    const d = atual.raio * 1.05;
+    const desvio = (v, limite) => v - d * Math.max(0, Math.min(1, (limite - v) / d));
+    return { x: desvio(q.x, 1200), y: desvio(q.y, 760) };
+  }
+
+  /* A lupa fica maior em telas pequenas, para continuar fácil de usar. */
+  function ajustarRaio() {
+    if (!atual) return;
+    const m = atual.svg.getScreenCTM();
+    if (!m) return;
+    const escala = Math.hypot(m.a, m.b);
+    const raio = Math.round(Math.min(190, Math.max(R_LENTE, 70 / escala)));
+    if (raio === atual.raio) return;
+    atual.raio = raio;
+    atual.furo.setAttribute('r', raio);
+    atual.anel.innerHTML = anelLente(raio);
+    atualizarVisiveis();
+  }
+
+  /* ---------- Tela cheia (e deitada no celular) ---------- */
+  let telaCheiaReal = false;
+  function ajustarGiro() {
+    if (atual) atual.palco.classList.toggle('girado', atual.expandido && innerHeight > innerWidth);
+  }
+  function expandir() {
+    const a = atual;
+    if (!a || a.expandido) return;
+    a.expandido = true;
+    document.body.classList.add('tela-cheia');
+    a.palco.classList.add('expandido');
+    a.palco.append(painel, modal, lupi);
+    ajustarGiro();
+    som.lupa();
+    const raiz = document.documentElement;
+    if (raiz.requestFullscreen) {
+      raiz.requestFullscreen({ navigationUI: 'hide' }).then(() => {
+        telaCheiaReal = true;
+        if (screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape').catch(() => {});
+      }).catch(() => {});
+    }
+    setTimeout(ajustarRaio, 80);
+  }
+  function recolher() {
+    const a = atual;
+    if (!a || !a.expandido) return;
+    a.expandido = false;
+    document.body.classList.remove('tela-cheia');
+    a.palco.classList.remove('expandido', 'girado');
+    document.body.append(painel, modal, lupi);
+    if (telaCheiaReal && document.fullscreenElement && document.exitFullscreen) {
+      telaCheiaReal = false;
+      document.exitFullscreen().catch(() => {});
+    }
+    telaCheiaReal = false;
+    setTimeout(ajustarRaio, 80);
+  }
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && telaCheiaReal) { telaCheiaReal = false; recolher(); }
+  });
+  window.addEventListener('resize', () => { ajustarGiro(); ajustarRaio(); });
+
   function setModo(m) {
     const a = atual;
     a.modo = m;
@@ -570,7 +655,7 @@
   const posicao = item => ({ x: item.x, y: item.y + ((item.movel && atual.desloc[item.movel]) || 0) });
   const naLente = (item, folga = 0) => {
     const q = posicao(item);
-    return Math.hypot(q.x - atual.lente.x, q.y - atual.lente.y) < R_LENTE + folga;
+    return Math.hypot(q.x - atual.lente.x, q.y - atual.lente.y) < atual.raio + folga;
   };
   const estaVisivel = item => atual.modo === 'aberto' || (atual.modo === 'lupa' && naLente(item));
 
@@ -810,6 +895,7 @@
 
   /* ---------- Navegação ---------- */
   function rota() {
+    recolher();
     fecharPainel();
     fecharModal();
     const m = location.hash.match(/^#\/lugar\/([\w-]+)/);
